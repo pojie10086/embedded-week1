@@ -16,3 +16,4 @@ while (1)
   HAL_Delay(500);
   /* USER CODE BEGIN 3 */
 }
+<img width="2880" height="1800" alt="屏幕截图 2026-12-31 215023" src="https://github.com/user-attachments/assets/6383092c-6317-463d-9594-8bde369454de" />
