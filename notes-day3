@@ -1,0 +1,22 @@
+## Day3 串口 + ADC 采样实验日志
+### 实验目标
+STM32F103C8T6，ADC 读取电位器，串口输出电压 `voltage = xxx`。
+### 硬件清单
+- STM32F103C8T6 最小系统板
+- 旋转电位器
+- USB-TTL 串口模块
+- 杜邦线
+### 接线
+1. 电位器：一端接 3.3V，一端接 GND，中间滑片接 PA0（ADC1_IN0）
+2. 串口：PA9 (TX) → USB-TTL RX；PA10 (RX) → USB-TTL TX；共 GND
+### 配置要点
+1. CubeMX：SYS 选 Serial Wire；USART1 开启；ADC1 单通道 IN0，软件触发；时钟树 ADC 分频 6，ADC 时钟 12 MHz（≤14 MHz，符合 F103 要求）
+2. Keil：开启 MicroLib，实现 `printf` 重定向到串口
+### 卡点记录
+**卡点现象**：之前成功的 hello 打印，重新生成 CubeMX 工程之后不见了。
+排查过程：
+一开始以为是串口、重定向代码坏了，核对 `fputc` 重定向代码是完好的。
+翻看 main.c 发现：hello 写在了 `USER` 保护区域外面，CubeMX 重新生成代码时直接覆盖删掉了。
+结论：**所有自己写的业务代码，必须放在 `/* USER CODE BEGIN xxx */` 和 `/* USER CODE END xxx */` 包裹的块里面，才不会被覆盖。while 循环内部代码优先放在 `USER CODE BEGIN WHILE` 里面。**
+### 实验结果
+程序编译无报错，烧录后串口持续打印电压，旋转电位器，输出电压跟着 0～3.3V 连续变化，功能正常。
